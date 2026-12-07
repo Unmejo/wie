@@ -1,0 +1,26 @@
+name: build-r36s
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-22.04-arm
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip source
+        run: unzip -q ./*.zip
+      - name: Install libs
+        run: sudo apt-get update && sudo apt-get install -y build-essential pkg-config libsdl2-dev libasound2-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Build
+        working-directory: wie-main
+        run: cargo build --release --no-default-features --features sdl
+      - name: Package
+        run: |
+          mkdir -p out/wie/games
+          cp wie-main/target/release/wie out/wie/wie
+          cp "wie-main/r36s/package/Wild Frontier.sh" out/
+          cp wie-main/r36s/package/wie/games/README.txt out/wie/games/
+          cp wie-main/r36s/package/wie/keys.ini out/wie/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wie-r36s
+          path: out
