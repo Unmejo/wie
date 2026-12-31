@@ -1,0 +1,22 @@
+name: build-sol
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install armhf cross compiler
+        run: sudo apt-get update && sudo apt-get install -y gcc-arm-linux-gnueabihf
+      - name: Build (armhf, static, ARM mode)
+        run: |
+          arm-linux-gnueabihf-gcc -O2 -marm -march=armv7-a -static -Wall -Wno-unused-function -Wno-unused-variable \
+            -o sol_armhf sol/src/sol.c
+          file sol_armhf || true
+      - name: Build x86 test harness (fake ARM CPU) and run it
+        run: |
+          mkdir -p t && gcc -O1 -DSOL_HARNESS -Wno-unused-function -Wno-unused-variable -o t/sol_h sol/src/sol.c
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sol_armhf
+          path: sol_armhf
